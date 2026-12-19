@@ -35,7 +35,8 @@
   "module": "dist/prosemirror-unified.js",
   "types": "dist/prosemirror-unified.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "!dist/webpack-stats.json"
   ],
   "scripts": {
     "prebuild": "npm run clean",
@@ -94,6 +95,7 @@
     "prosemirror-state": "^1.4.4",
     "prosemirror-test-builder": "^1.1.1",
     "rimraf": "^6.0.1",
+    "rollup-plugin-webpack-stats": "^4.0.3",
     "typescript": "^6.0.2",
     "typescript-eslint": "^8.25.0",
     "unplugin-dts": "^1.0.1",
