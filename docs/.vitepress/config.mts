@@ -57,11 +57,4 @@ export default defineConfig({
     ],
   },
   title: "prosemirror-unified",
-  vite: {
-    optimizeDeps: {
-      // Mermaid pulls in these CommonJS modules; Vite's dev server needs
-      // them pre-bundled or the browser errors on their missing ESM exports.
-      include: ["mermaid", "fastdom", "fastdom-promised"],
-    },
-  },
 });
