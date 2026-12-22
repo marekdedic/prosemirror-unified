@@ -10,6 +10,7 @@ import {
 } from "prosemirror-model";
 import {
   EditorState,
+  NodeSelection,
   Plugin,
   PluginKey,
   TextSelection,
@@ -447,6 +448,60 @@ test("buildInputRulesPlugin doesn't apply input rules on Enter outside a textblo
 
   expect(enterHandler).not.toHaveBeenCalled();
   expect(otherHandler).not.toHaveBeenCalled();
+});
+
+test("buildInputRulesPlugin leaves Enter on a selected inline node to the keymaps", () => {
+  const schemaWithImage = new Schema<string, string>({
+    nodes: {
+      doc: { content: "paragraph+" },
+      image: {
+        group: "inline",
+        inline: true,
+        toDOM: (): DOMOutputSpec => ["img"],
+      },
+      paragraph: {
+        content: "inline*",
+        toDOM: (): DOMOutputSpec => ["p", 0],
+      },
+      text: { group: "inline" },
+    },
+  });
+  const {
+    doc: imageDoc,
+    image,
+    paragraph: imageParagraph,
+  } = builders(schemaWithImage);
+  const enterHandler = vi.fn(() => null);
+  const otherHandler = vi.fn(() => null);
+  const enterCommand = vi.fn(() => true);
+  const extension = new (class extends MockNodeExtension<{ type: "x" }> {
+    public override proseMirrorInputRules(): Array<InputRule> {
+      return [
+        new EnterInputRule(/\n$/u, enterHandler),
+        new InputRule(/\n$/u, otherHandler),
+      ];
+    }
+  })();
+  const testEditor = renderProseMirror(imageDoc(imageParagraph("a", image())), {
+    editorProps: {
+      plugins: [
+        buildInputRulesPlugin(
+          new ExtensionManager([extension]),
+          schemaWithImage,
+        ),
+        keymap({ Enter: enterCommand }),
+      ],
+    },
+  });
+  testEditor.command((state, dispatch): boolean => {
+    dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, 2)));
+    return true;
+  });
+  testEditor.type("{Enter}");
+
+  expect(enterHandler).not.toHaveBeenCalled();
+  expect(otherHandler).not.toHaveBeenCalled();
+  expect(enterCommand).toHaveBeenCalledTimes(1);
 });
 
 test("buildInputRulesPlugin keeps a plain rule applied on Enter undoable without inserting a line ending", () => {

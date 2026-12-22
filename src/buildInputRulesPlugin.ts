@@ -1,8 +1,12 @@
 import type { Schema } from "prosemirror-model";
-import type { Plugin, Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
 import { type InputRule, inputRules } from "prosemirror-inputrules";
+import {
+  NodeSelection,
+  type Plugin,
+  type Transaction,
+} from "prosemirror-state";
 
 import type { ExtensionManager } from "./ExtensionManager";
 
@@ -107,14 +111,16 @@ export function buildInputRulesPlugin(
   inputRulesPlugin.props.handleKeyDown = (view, event): boolean | void => {
     // Enter isn't text input, so the rules only see it when it's passed to
     // them as a line ending. Modified Enter keys (e.g. Shift-Enter for a hard
-    // break) mean something else, and there's no line to end outside a
-    // textblock (e.g. with a block node selected) or across several of them.
+    // break) mean something else, and there's no line to end with a node
+    // selected, even an inline one, outside a textblock or across several of
+    // them.
     if (
       event.key === "Enter" &&
       !event.altKey &&
       !event.ctrlKey &&
       !event.metaKey &&
       !event.shiftKey &&
+      !(view.state.selection instanceof NodeSelection) &&
       view.state.selection.$from.parent.isTextblock &&
       view.state.selection.$from.sameParent(view.state.selection.$to)
     ) {
