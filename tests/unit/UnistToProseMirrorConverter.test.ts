@@ -1109,7 +1109,9 @@ test("Gives up when the source text of an unconvertible node can't be placed", (
   vi.spyOn(console, "warn").mockImplementation(() => {});
 
   expect(converter.convertKeepingSource(rootUnistNode, "{World}")).toBeNull();
-  expect(console.warn).not.toHaveBeenCalled();
+  expect(console.warn).toHaveBeenCalledExactlyOnceWith(
+    'Couldn\'t create a ProseMirror node of type "doc", its content "(paragraph | blockquote | box | cell)*" doesn\'t allow the children: text.',
+  );
 });
 
 test("Gives up when the source text of a nested unconvertible node can't be placed", () => {
@@ -1127,7 +1129,9 @@ test("Gives up when the source text of a nested unconvertible node can't be plac
   vi.spyOn(console, "warn").mockImplementation(() => {});
 
   expect(converter.convertKeepingSource(rootUnistNode, "{World}")).toBeNull();
-  expect(console.warn).not.toHaveBeenCalled();
+  expect(console.warn).toHaveBeenCalledExactlyOnceWith(
+    'Couldn\'t create a ProseMirror node of type "blockquote", its content "paragraph*" doesn\'t allow the children: text.',
+  );
 });
 
 test("Gives up when an extension places the source text where it isn't allowed", () => {
