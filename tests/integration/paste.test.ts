@@ -278,7 +278,9 @@ test("Pasting text with unconvertible block content keeps the text literal", () 
   expect(testEditor.doc).toEqualProseMirrorNode(
     doc(paragraph("Hello One"), paragraph("[Two](/two)!")),
   );
-  expect(console.warn).not.toHaveBeenCalled();
+  expect(console.warn).toHaveBeenCalledExactlyOnceWith(
+    'Couldn\'t create a ProseMirror node of type "doc", its content "paragraph+" doesn\'t allow the children: paragraph, text.',
+  );
 });
 
 /* eslint-enable */

@@ -244,4 +244,4 @@ When the rule is undoable, [`undoInputRule`](https://prosemirror.net/docs/ref/#i
 
 ## `createProseMirrorNode(nodeName: string | null, schema: Schema<string, string>, children: Array<ProseMirrorNode>, attrs: Attrs = {})`
 
-Helper that creates a ProseMirror node named `nodeName` with the given children and attributes, returning `[]` if `nodeName` is `null`. Useful when writing a `NodeExtension`.
+Helper that creates a ProseMirror node named `nodeName` with the given children and attributes, returning `[]` if `nodeName` is `null`. Required nodes missing from the children are filled in where possible. If the children still don't fit the node's content expression, the whole node is dropped: the helper logs a `console.warn` naming the node and its children, and returns `[]`. Useful when writing a `NodeExtension`.

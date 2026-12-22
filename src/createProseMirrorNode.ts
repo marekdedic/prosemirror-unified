@@ -9,8 +9,14 @@ export function createProseMirrorNode(
   if (nodeName === null) {
     return [];
   }
-  const proseMirrorNode = schema.nodes[nodeName].createAndFill(attrs, children);
+  const nodeType = schema.nodes[nodeName];
+  const proseMirrorNode = nodeType.createAndFill(attrs, children);
   if (proseMirrorNode === null) {
+    const childTypes = children.map((child) => child.type.name).join(", ");
+    // eslint-disable-next-line no-console -- Intended console warning
+    console.warn(
+      `Couldn't create a ProseMirror node of type "${nodeName}", its content "${nodeType.spec.content ?? ""}" doesn't allow the children: ${childTypes}.`,
+    );
     return [];
   }
   return [proseMirrorNode];

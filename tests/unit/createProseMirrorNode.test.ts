@@ -1,5 +1,5 @@
 import { Schema } from "prosemirror-model";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import { createProseMirrorNode } from "../../src/createProseMirrorNode";
 
@@ -57,10 +57,31 @@ describe("createProseMirrorNode works", () => {
     expect(result[0].attrs["attr1"]).toBe("value1");
   });
 
-  test("works with invalid children", () => {
+  test("warns and returns no nodes with invalid children", () => {
+    // eslint-disable-next-line @typescript-eslint/no-empty-function -- Silencing the warning
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
     expect(
-      createProseMirrorNode("node1", schema, [schema.nodes.node4.create()]),
+      createProseMirrorNode("node1", schema, [
+        schema.nodes.node2.create(),
+        schema.nodes.node4.create(),
+      ]),
     ).toHaveLength(0);
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      'Couldn\'t create a ProseMirror node of type "node1", its content "group1*" doesn\'t allow the children: node2, node4.',
+    );
+  });
+
+  test("warns with children in a node without content", () => {
+    // eslint-disable-next-line @typescript-eslint/no-empty-function -- Silencing the warning
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    expect(
+      createProseMirrorNode("node4", schema, [schema.nodes.node2.create()]),
+    ).toHaveLength(0);
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      'Couldn\'t create a ProseMirror node of type "node4", its content "" doesn\'t allow the children: node2.',
+    );
   });
 
   test("works with invalid attributes", () => {
