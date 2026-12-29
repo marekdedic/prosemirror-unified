@@ -1,5 +1,10 @@
-import type { Node as ProseMirrorNode, Schema } from "prosemirror-model";
 import type { Parent, Node as UnistNode } from "unist";
+
+import {
+  Fragment,
+  type Node as ProseMirrorNode,
+  type Schema,
+} from "prosemirror-model";
 
 import type { ExtensionManager } from "./ExtensionManager";
 
@@ -20,6 +25,27 @@ export class UnistToProseMirrorConverter {
   ) {
     this.extensionManager = extensionManager;
     this.proseMirrorSchema = proseMirrorSchema;
+  }
+
+  // A hook can resolve marks that were different when the parent was built.
+  // Let Fragment join the text, keeping unaffected subtrees intact.
+  private static joinText(node: ProseMirrorNode): ProseMirrorNode {
+    let children: Array<ProseMirrorNode> | undefined;
+    for (let i = 0; i < node.childCount; i++) {
+      const child = node.child(i);
+      if (child.isText) {
+        if (i > 0 && child.sameMarkup(node.child(i - 1))) {
+          children ??= node.children.slice();
+        }
+      } else if (child.childCount > 0) {
+        const joined = UnistToProseMirrorConverter.joinText(child);
+        if (joined !== child) {
+          children ??= node.children.slice();
+          children[i] = joined;
+        }
+      }
+    }
+    return children ? node.copy(Fragment.fromArray(children)) : node;
   }
 
   private static sourceText(
@@ -161,6 +187,6 @@ export class UnistToProseMirrorConverter {
     if (result?.nodes.length !== 1 || result.unplacedFallback) {
       return null;
     }
-    return result.nodes[0];
+    return UnistToProseMirrorConverter.joinText(result.nodes[0]);
   }
 }

@@ -469,6 +469,54 @@ test("Applies post-conversion hook changes to the converted document", () => {
   expect(console.warn).not.toHaveBeenCalled();
 });
 
+test.each(["convert", "convertKeepingSource"])(
+  "%s joins text whose marks become equal in a post-conversion hook",
+  (method) => {
+    const schema = new Schema({
+      marks: { link: { attrs: { href: {} } } },
+      nodes: {
+        doc: { content: "paragraph+" },
+        paragraph: { content: "text*" },
+        text: {},
+      },
+    });
+    const link = schema.mark("link", { href: "/u" });
+    const reference = schema.mark("link", { href: null });
+    const other = schema.mark("link", { href: "/v" });
+    const paragraph = schema.node("paragraph", null, [
+      schema.text("a", [link]),
+      schema.text("b", [reference]),
+      schema.text("c", [link]),
+      schema.text("d", [other]),
+    ]);
+    const sibling = schema.node("paragraph", null, schema.text("e"));
+    const doc = schema.node("doc", null, [paragraph, sibling]);
+
+    const extension = vi.mocked(new MockSyntaxExtension());
+    extension.unistToProseMirrorTest.mockReturnValue(true);
+    extension.unistNodeToProseMirrorNodes.mockReturnValue([doc]);
+    extension.postUnistToProseMirrorHook.mockImplementation(() => {
+      (reference.attrs as Record<string, unknown>)["href"] = "/u";
+    });
+    const manager = vi.mocked(new ExtensionManager([]));
+    manager.syntaxExtensions.mockReturnValue([extension]);
+    const converter = new UnistToProseMirrorConverter(manager, schema);
+    const root = { type: "root" };
+    const result =
+      method === "convert"
+        ? converter.convert(root)
+        : converter.convertKeepingSource(root, "");
+
+    expect(result?.child(0).childCount).toBe(2);
+    expect(result?.child(0).child(0)).toEqualProseMirrorNode(
+      schema.text("abc", [link]),
+    );
+    expect(result?.child(0).child(1)).toBe(paragraph.child(3));
+    expect(result?.child(1)).toBe(sibling);
+    expect(paragraph.childCount).toBe(4);
+  },
+);
+
 test("Shares a single context object with every extension", () => {
   expect.assertions(6);
 

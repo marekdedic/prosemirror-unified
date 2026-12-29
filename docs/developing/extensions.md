@@ -119,6 +119,8 @@ Translates a unist node to ProseMirror. Receives the original unist node, the bu
 
 Called after the whole document has been translated from unist to ProseMirror. Does nothing by default.
 
+After all hooks have run, parsing and pasting join adjacent text nodes with equal marks. For example, two references can resolve to the same link in this hook. The joined text and its ancestors are new nodes, so references to those nodes saved in the context can differ from the nodes in the returned document.
+
 ## `NodeExtension`
 
 Abstract class extending `SyntaxExtension`. Extend this to support a unist node that maps to a ProseMirror **node**.

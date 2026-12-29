@@ -28,6 +28,8 @@ Every ProseMirror node and mark in the schema must be provided by **exactly one*
 
 Parses a source string with unified — markdown, when using prosemirror-remark — and returns the root node of the resulting ProseMirror document. This is how you set the editor's contents, most notably when initialising it.
 
+Adjacent text nodes with equal marks are joined, even when the marks only become equal in a post-conversion hook.
+
 ## `serialize(doc: ProseMirrorNode): string`
 
 The inverse of `parse`: serialises a ProseMirror node and all its children back to a source string. Use it to get the contents out of the editor, for example to save them.
